@@ -1,0 +1,102 @@
+name: HY2XS Production Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    container:
+      image: debian:13-slim
+    defaults:
+      run:
+        shell: bash
+    env:
+      HYSTERIA_CHANNEL: pinned
+      HYSTERIA_WRITE_LOCK: "false"
+      HYSTERIA_VERIFY_UPSTREAM_HASHES: "true"
+      HYSTERIA_COMPAT_GATE: "true"
+      BUN_FLAVOR: x64-baseline
+      ALLOW_DIRTY_BUILD: "false"
+      VERIFY_TOOLCHAIN_CHECKSUMS: "true"
+      BUILD_ID: gha-${{ github.run_id }}-${{ github.run_attempt }}
+      # Keep Go's CPU baseline explicit for public amd64 packages.
+      GOAMD64: v1
+
+    steps:
+      - name: Prepare Debian build container
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            git ca-certificates iproute2
+
+      - name: Checkout source
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Production build and mandatory gates
+        run: |
+          set -euo pipefail
+          before="$(git status --porcelain)"
+          test -z "$before"
+          bash tools/build/build.sh
+          after="$(git status --porcelain)"
+          test -z "$after"
+
+      - name: Verify artifact identity and generate SHA-256
+        id: package
+        run: |
+          set -euo pipefail
+          source versions.env
+          archive="hy2xs-install-${HY2XS_VERSION}.tar.gz"
+          commit="$(git rev-parse --short=12 HEAD)"
+          source_commit="$(git rev-parse HEAD)"
+          cd dist
+          test -s "$archive"
+          metadata="$(tar -xOzf "$archive" hy2xs-install/metadata/package.env)"
+          for expected in \
+            "version=$HY2XS_VERSION" \
+            "source_git_commit=$commit" \
+            "build_id=$BUILD_ID" \
+            "dirty_tree=false" \
+            "build_profile=production" \
+            "bun_compile_target=bun-linux-x64-baseline" \
+            "hysteria_channel=pinned" \
+            "hysteria_compat_gate=true" \
+            "dependency_security_gate=true" \
+            "tests_gate=true"; do
+            grep -Fxq -- "$expected" <<< "$metadata"
+          done
+          sha256sum "$archive" > "$archive.sha256"
+          sha256sum -c "$archive.sha256"
+          printf 'archive=%s\n' "$archive" >> "$GITHUB_OUTPUT"
+          {
+            printf '### HY2XS %s — builder PASS\n\n' "$HY2XS_VERSION"
+            printf 'Source commit: `%s`\n\n' "$source_commit"
+            printf 'Build ID: `%s`\n\n' "$BUILD_ID"
+            printf '```text\n'
+            cat "$archive.sha256"
+            printf '```\n\n'
+            printf 'Runtime / external E2E acceptance: not performed by this workflow.\n'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload candidate install package
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: hy2xs-install-linux-amd64-${{ github.run_attempt }}
+          path: |
+            dist/${{ steps.package.outputs.archive }}
+            dist/${{ steps.package.outputs.archive }}.sha256
+          if-no-files-found: error
+          retention-days: 90
+          compression-level: 0

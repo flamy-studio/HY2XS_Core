@@ -67,7 +67,7 @@ runtime-артефакт не попадает.
 Что в нём есть:
 
 ```bash
-HY2XS_VERSION=1.0.0
+HY2XS_VERSION=1.0.1
 HY2XS_RELEASE_LINE=1
 HY2XS_CONFIG_SCHEMA_VERSION=2
 

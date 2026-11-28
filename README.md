@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/flamy-studio/HY2XS_Core/actions/workflows/build.yml"><img alt="Production build" src="https://github.com/flamy-studio/HY2XS_Core/actions/workflows/build.yml/badge.svg?branch=main"></a>
   <img alt="Debian 13" src="https://img.shields.io/badge/Debian-13-A81D33">
   <img alt="amd64" src="https://img.shields.io/badge/architecture-amd64-555555">
   <img alt="systemd" src="https://img.shields.io/badge/runtime-systemd-111827">
@@ -71,6 +72,12 @@ Hysteria2, а не отдельная реализация протокола.
 официальным клиентом Hysteria 2.12.2: сборка, чистая установка, перезагрузка,
 панель, пиры, диагностика и реальный внешний E2E. Вердикт исторического RC5 —
 `PASS / PRODUCTION E2E VALIDATED`.
+
+Публичная редакция **1.0.1** готовится к повторной приёмке.
+Сборки-кандидаты доступны после успешного прогона [GitHub Actions](https://github.com/flamy-studio/HY2XS_Core/actions/workflows/build.yml);
+это не stable-релизы. Готовые принятые выпуски публикуются в
+[Releases](https://github.com/flamy-studio/HY2XS_Core/releases).
+Порядок сборки и продвижения — в [документации CI](docs/build/ci.md).
 
 Публичная копия содержит обезличенные отчёты и нейтральный шаблон настройки.
 Результат исходной приёмки не является подтверждением нового публичного

@@ -76,6 +76,7 @@
 ### Сборка
 
 - [build/02-build-layer-and-package.md](build/02-build-layer-and-package.md) — builder layer, состав пакета, требования к сборочной машине
+- [build/ci.md](build/ci.md) — публичная CI-сборка и продвижение принятого артефакта
 
 ### Runtime на target
 
