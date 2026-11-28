@@ -28,7 +28,7 @@
     "qrcode.vue": "3.4.1",
     "vue": "^3.5.42",
     "vue-echarts": "^8.1.0",
-    "vue-i18n": "^11.4.10",
+    "vue-i18n": "^11.4.14",
     "vue-router": "^4.6.4"
   },
   "devDependencies": {
@@ -61,11 +61,21 @@
     "unplugin-auto-import": "^21.1.0",
     "unplugin-icons": "^23.0.1",
     "unplugin-vue-components": "^32.1.0",
-    "vite": "^7.3.6",
+    "vite": "^7.3.7",
     "vue-eslint-parser": "10.4.1",
     "vue-tsc": "^3.3.11"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "brace-expansion@5": "5.0.12",
+      "source-map-js@1": "1.2.2",
+      "follow-redirects@1": "1.16.2",
+      "fast-uri@3": "3.1.9",
+      "colord@2": "2.9.4",
+      "postcss-selector-parser@7": "7.1.6"
+    }
   }
 }
