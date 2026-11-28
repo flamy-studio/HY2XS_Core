@@ -82,17 +82,26 @@ $details"
 # Анализ Go-графа, включая stdlib выбранной версии Go.
 run_go_vulnerability_gate() {
   local ui_src="${UI_SRC:-apps}"
-  local report status
+  local report status scanner_dir
 
   log_step "Security: govulncheck ${GOVULNCHECK_VERSION} (Go ${GO_VERSION})"
 
-  # GOTOOLCHAIN=local обязателен: без него go может молча скачать другую
-  # версию toolchain, и проверялась бы не та stdlib, которая попадёт в бинарь.
-  set +e
-  report="$(cd "$ui_src" && GOTOOLCHAIN=local "$GO_BIN" run \
-    "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}" ./... 2>&1)"
-  status=$?
-  set -e
+  # go run превращает ненулевой код дочернего процесса в 1. Запускаем
+  # установленный инструмент напрямую, чтобы отличать findings (3) от
+  # отказа самого инструмента. GOTOOLCHAIN=local сохраняет контракт Go.
+  scanner_dir="$(mktemp -d)"
+  if ! report="$(GOBIN="$scanner_dir" GOTOOLCHAIN=local "$GO_BIN" install \
+    "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}" 2>&1)"; then
+    rm -rf -- "$scanner_dir"
+    fail "Не удалось установить govulncheck:
+$report"
+  fi
+  if report="$(cd "$ui_src" && GOTOOLCHAIN=local "$scanner_dir/govulncheck" ./... 2>&1)"; then
+    status=0
+  else
+    status=$?
+  fi
+  rm -rf -- "$scanner_dir"
 
   # 0 — чисто; 3 — найдены вызываемые уязвимости; остальное — отказ самого
   # инструмента, и его нельзя трактовать как «уязвимостей нет».

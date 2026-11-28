@@ -20,7 +20,7 @@ go 1.25.0
 // Значение обязано совпадать с GO_VERSION из versions.env; это проверяет
 // verify_go_toolchain_contract, а `tools/dev/doctor` показывает то же
 // расхождение локально, до сборки.
-toolchain go1.26.8
+toolchain go1.26.11
 
 require (
 	github.com/didip/tollbooth v4.0.2+incompatible
