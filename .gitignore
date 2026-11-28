@@ -1,0 +1,13 @@
+dist/
+builder/output/
+tools/build/output/
+.toolchain/
+orchestrator/dist/
+orchestrator/node_modules/
+apps/frontend/node_modules/
+apps/frontend/dist/*
+!apps/frontend/dist/.embed-placeholder
+apps/data/
+apps/logs/
+apps/bin/
+apps/export/

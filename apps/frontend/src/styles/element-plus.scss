@@ -1,0 +1,47 @@
+// Переопределение стилей Element Plus
+.el-breadcrumb__inner,
+.el-breadcrumb__inner a {
+  font-weight: 400 !important;
+}
+
+.el-upload {
+  input[type="file"] {
+    display: none !important;
+  }
+}
+
+.el-upload__input {
+  display: none;
+}
+
+// dropdown
+.el-dropdown-menu {
+  a {
+    display: block;
+  }
+}
+
+// to fix el-date-picker css style
+.el-range-separator {
+  box-sizing: content-box;
+}
+
+// Цвет фона выбранной строки.
+//
+// Раньше здесь стоял литерал `#e1f3d8b5` — бледно-зелёный из исходного
+// admin-шаблона, не имеющий отношения к палитре HY2XS. Подсветка выделения —
+// это семантика «активный элемент», поэтому берётся самый светлый оттенок
+// брендового primary.
+.el-table__body tr.current-row td {
+  background-color: var(--el-color-primary-light-9) !important;
+}
+
+// Единая высота header у card
+.el-card__header {
+  height: 60px !important;
+}
+
+// Исправление несовпадения header и body таблицы
+.el-table__header col[name="gutter"] {
+  display: table-cell !important;
+}

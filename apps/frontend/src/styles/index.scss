@@ -1,0 +1,28 @@
+@import "./sidebar";
+@import "./reset";
+@import "./element-plus";
+
+.app-container {
+  margin: 20px;
+
+  .page-toolbar {
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    background-color: var(--el-bg-color-overlay);
+    border: 1px solid var(--el-border-color-light);
+    border-radius: 4px;
+    box-shadow: var(--el-box-shadow-light);
+
+    .el-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 16px;
+      align-items: center;
+    }
+
+    .el-form-item {
+      margin-right: 0;
+      margin-bottom: 0;
+    }
+  }
+}
