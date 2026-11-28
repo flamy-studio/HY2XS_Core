@@ -100,9 +100,10 @@ Go-коде больше нет: она уже успела разъехатьс
 только политика `HYSTERIA_CHANNEL`, результат резолва — в
 [`hysteria-lock.env`](hysteria-lock.env)).
 
-Security overrides frontend находятся в `apps/frontend/pnpm-workspace.yaml`:
-это канонический файл настроек pnpm. Поле `pnpm` в `package.json` для этой цели
-не используется, потому что новые версии package manager его игнорируют.
+Security overrides frontend находятся в `apps/frontend/package.json` в поле
+`pnpm.overrides`: это формат закреплённого pnpm 9.15.9. Workspace YAML задаёт
+состав workspace. Контракт сверяет overrides в manifest и lock-файле.
+При переходе на новую major-версию pnpm формат необходимо пересмотреть.
 
 ## Версия Hysteria: разрешение и compatibility gate
 

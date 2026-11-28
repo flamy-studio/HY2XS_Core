@@ -1119,33 +1119,36 @@ describe("контракт Element Plus", () => {
 });
 
 describe("политика frontend-зависимостей", () => {
-  test("security overrides находятся в читаемой pnpm конфигурации", () => {
+  test("security overrides соответствуют закреплённому pnpm 9 и lock-файлу", () => {
+    const frontend = path.join(REPO_ROOT, "apps", "frontend");
     const manifest = JSON.parse(
-      fs.readFileSync(
-        path.join(REPO_ROOT, "apps", "frontend", "package.json"),
-        "utf8"
-      )
-    ) as Record<string, unknown>;
-    expect(manifest.pnpm).toBeUndefined();
+      fs.readFileSync(path.join(frontend, "package.json"), "utf8")
+    ) as { packageManager: string; pnpm?: { overrides?: Record<string, string> } };
+    expect(manifest.packageManager).toBe("pnpm@9.15.9");
 
-    const workspace = fs.readFileSync(
-      path.join(REPO_ROOT, "apps", "frontend", "pnpm-workspace.yaml"),
-      "utf8"
-    );
-    expect(workspace).toMatch(/^overrides:/m);
-    for (const [dependency, resolution] of Object.entries({
-      lodash: ">=4.18.1",
-      "lodash-es": ">=4.18.1",
-      "brace-expansion": ">=1.1.18",
-      picomatch: ">=2.3.2",
-      "js-yaml": ">=4.3.1",
-      "table>ajv": ">=8.18.0",
-      browserslist: "4.28.7",
-    })) {
-      const dependencyKey = dependency.includes(">")
-        ? `"${dependency}"`
-        : dependency;
-      expect(workspace).toContain(`${dependencyKey}: "${resolution}"`);
-    }
+    const expected: Record<string, string> = {
+      "brace-expansion@5": "5.0.12",
+      "source-map-js@1": "1.2.2",
+      "follow-redirects@1": "1.16.2",
+      "fast-uri@3": "3.1.9",
+      "colord@2": "2.9.4",
+      "postcss-selector-parser@7": "7.1.6",
+      "lodash@4": "4.18.1",
+      "lodash-es@4": "4.18.1",
+      "picomatch@2": "2.3.2",
+      "picomatch@4": "4.0.7",
+      "js-yaml@4": "4.3.2",
+      "table>ajv@8": "8.20.0",
+      "browserslist@4": "4.28.7"
+    };
+    expect(manifest.pnpm?.overrides).toEqual(expected);
+
+    const workspace = fs.readFileSync(path.join(frontend, "pnpm-workspace.yaml"), "utf8");
+    expect(workspace).not.toMatch(/^overrides\s*:/m);
+
+    const lock = Bun.YAML.parse(
+      fs.readFileSync(path.join(frontend, "pnpm-lock.yaml"), "utf8")
+    ) as { overrides?: Record<string, string> };
+    expect(lock.overrides).toEqual(expected);
   });
 });
